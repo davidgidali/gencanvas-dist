@@ -552,14 +552,10 @@
       <p id="gate-error" class="gate-error" hidden></p>
     </div>
 
-    <!-- Tester code (hidden until access is granted). -->
+    <!-- Check your email (shown after a successful register). -->
     <div id="code-block" class="code-block" hidden>
-      <p class="kicker">Your tester code</p>
-      <div class="code-row">
-        <code id="tester-code" class="tester-code"></code>
-        <button id="copy-code" class="btn btn-secondary" type="button">Copy</button>
-      </div>
-      <p class="code-hint">Paste this into <strong>Spielboard → Settings → Tester code</strong> on first run — it's required to generate. Keep it handy; we've shown it here only this once.</p>
+      <p class="kicker">Check your email 📬</p>
+      <p class="code-hint">We just emailed a 6-digit code and a one-tap sign-in link to <strong id="sent-email"></strong>. Open the link, or enter the code at <a href="https://app.spielboard.ai">app.spielboard.ai</a> to sign in and start generating. If it doesn't arrive in a minute, check your spam folder.</p>
     </div>
 
     <!-- Downloads (hidden until access is granted). -->
@@ -729,8 +725,6 @@
   var gate = document.getElementById("gate");
   var codeBlock = document.getElementById("code-block");
   var downloads = document.getElementById("downloads");
-  var codeEl = document.getElementById("tester-code");
-  var copyBtn = document.getElementById("copy-code");
 
   function showError(html) {
     errEl.innerHTML = html;
@@ -739,8 +733,9 @@
   function contactSuffix() {
     return ' If this keeps happening, email <a href="mailto:' + CONTACT + '">' + CONTACT + "</a>.";
   }
-  function reveal(code) {
-    codeEl.textContent = code;
+  function showSent(email) {
+    var se = document.getElementById("sent-email");
+    if (se) se.textContent = email;
     gate.hidden = true;
     codeBlock.hidden = false;
     downloads.hidden = false;
@@ -772,8 +767,8 @@
         });
       })
       .then(function (res) {
-        if (res.data && typeof res.data.code === "string" && res.data.code) {
-          reveal(res.data.code);
+        if (res.status === 200 && res.data && res.data.status === "verification_sent") {
+          showSent(email);
         } else if (res.status === 429) {
           showError("Too many attempts — please wait a minute and try again.");
         } else {
@@ -789,27 +784,6 @@
         btn.textContent = orig;
       });
   });
-
-  if (copyBtn) {
-    copyBtn.addEventListener("click", function () {
-      var code = codeEl.textContent || "";
-      var done = function () {
-        copyBtn.textContent = "Copied ✓";
-        setTimeout(function () { copyBtn.textContent = "Copy"; }, 2000);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).then(done, done);
-      } else {
-        // Fallback: select the code so the user can copy manually.
-        var range = document.createRange();
-        range.selectNodeContents(codeEl);
-        var sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-        done();
-      }
-    });
-  }
 })();
 </script>
 
