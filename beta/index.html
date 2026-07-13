@@ -102,7 +102,9 @@
   nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; }
   nav.top .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; color: var(--text); }
   nav.top .brand:hover { text-decoration: none; }
+  nav.top .nav-links { display: flex; align-items: center; gap: 22px; }
   nav.top .nav-dl { font-size: 14px; color: var(--link); font-weight: 500; }
+  nav.top .nav-links a.muted { color: var(--muted); }
 
   /* ——— Hero ——— */
   header.hero { text-align: center; padding: 96px 28px 88px; }
@@ -408,7 +410,10 @@
 <nav class="top">
   <div class="wrap">
     <a class="brand" href="#top"><img class="nav-lockup" src="assets/logo-lockup.svg" alt="Spielboard" /></a>
-    <a class="nav-dl" href="#download">Download</a>
+    <div class="nav-links">
+      <a class="muted" href="https://spielboard.ai/desktop">Already have a code?</a>
+      <a class="nav-dl" href="#download">Download</a>
+    </div>
   </div>
 </nav>
 
@@ -422,6 +427,7 @@
     <a class="btn btn-secondary btn-arrow" href="#download">How it works</a>
   </div>
   <p class="fine">Premiere&nbsp;Pro &amp; After&nbsp;Effects on Windows and macOS · DaVinci&nbsp;Resolve&nbsp;Studio on Windows and macOS</p>
+  <p class="fine">Already using <a href="https://spielboard.ai">spielboard.ai</a> and just need the desktop add-on? If you already have a tester code, skip straight to <a href="https://spielboard.ai/desktop">downloads &amp; install steps →</a></p>
 
   <!-- ——— STATIC product-teaser decoration (frozen node graph + Premiere
        timeline, reused from the teaser homepage). Pure texture under the hero

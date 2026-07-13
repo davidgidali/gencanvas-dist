@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<!--
+  Spielboard — desktop add-on download/install page (single self-contained
+  file, no build). Host on GitHub Pages of the PUBLIC davidgidali/gencanvas-dist
+  repo at /desktop/. See ../README.md.
+
+  WHO THIS PAGE IS FOR: people who already use the hosted web app
+  (app.spielboard.ai) and clicked "Get the desktop app" from an in-app upsell —
+  NOT the beta application funnel. That funnel (email -> tester code) still
+  lives at /beta and this page does not duplicate it: it links out to /beta
+  for the (still required) free tester code, then gets out of the way.
+
+  RENAMING THE PRODUCT: find/replace the token "Spielboard". See ../beta/index.html's
+  header comment for the full list of knobs (dist repo name, asset filenames).
+  Shared assets (favicon/logo) are referenced ROOT-ABSOLUTE (/assets/...), same
+  files the teaser homepage already publishes at the site root — nothing to
+  mirror into /desktop/assets/ on publish.
+
+  Mostly hardcoded so the page works offline / on Pages. NO SCRIPT on this page
+  at all (unlike /beta, which has one script for the email gate) — every link
+  here is a static, ungated GitHub Releases URL.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Spielboard — Desktop Add-on Download &amp; Install</title>
+<meta name="description" content="Install the Spielboard desktop add-on for Premiere Pro, After Effects, and DaVinci Resolve — send generations to your timeline, pull clips into the canvas, and run models on your own GPU." />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<style>
+  /* ——— Same premium dark theme as /beta — kept byte-for-byte so the two
+     pages read as one product. ——— */
+  :root {
+    color-scheme: dark;
+    --bg: #0b0b0e;
+    --bg-soft: #16161c;
+    --bg-tint: #0f0f14;
+    --text: #f4f4f7;
+    --muted: #a6a6b2;
+    --muted-soft: #7e7e8a;
+    --border: #2a2a32;
+    --border-soft: #1c1c22;
+    --accent: #6c5cff;
+    --accent-2: #a06bff;
+    --accent-ink: #ffffff;
+    --link: #9d92ff;
+    --code-bg: #07070a;
+    --code-text: #e6e8f0;
+    --maxw: 1020px;
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  a { color: var(--link); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 28px; }
+  .narrow { max-width: 740px; margin-left: auto; margin-right: auto; }
+
+  .mark {
+    border-radius: 24%; flex: 0 0 auto; display: inline-block;
+    background-image: url('/assets/logo.svg'), linear-gradient(135deg, var(--accent), var(--accent-2));
+    background-size: cover; background-position: center; background-repeat: no-repeat;
+    box-shadow: 0 10px 36px rgba(108, 92, 255, 0.35);
+  }
+  .hero-lockup {
+    display: block; width: clamp(240px, 38vw, 380px); height: auto;
+    margin: 0 auto 4px;
+  }
+  .nav-lockup { display: block; height: 22px; width: auto; }
+
+  /* ——— Nav ——— */
+  nav.top {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--bg) 82%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  nav.top .wrap { display: flex; align-items: center; justify-content: space-between; height: 52px; gap: 18px; }
+  nav.top .brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 600; font-size: 17px; color: var(--text); }
+  nav.top .brand:hover { text-decoration: none; }
+  nav.top .nav-links { display: flex; align-items: center; gap: 22px; }
+  nav.top .nav-links a { font-size: 14px; color: var(--link); font-weight: 500; }
+  nav.top .nav-links a.muted { color: var(--muted); }
+
+  /* ——— Hero ——— */
+  header.hero { text-align: center; padding: 88px 28px 76px; }
+  .pill {
+    display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+    color: var(--muted); background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 999px; padding: 5px 14px; margin-bottom: 30px;
+  }
+  header.hero h1 {
+    font-size: clamp(38px, 6.5vw, 62px); font-weight: 600; line-height: 1.08;
+    letter-spacing: -0.03em; margin: 0 auto; max-width: 15ch;
+  }
+  header.hero h1 .grad {
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  header.hero .lede {
+    font-size: clamp(17px, 2.2vw, 21px); font-weight: 400; color: var(--muted);
+    max-width: 42ch; margin: 24px auto 0; line-height: 1.5;
+  }
+  header.hero .cta { margin-top: 38px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+  header.hero .fine { margin-top: 22px; font-size: 13px; color: var(--muted-soft); }
+
+  /* ——— Buttons ——— */
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 26px; border-radius: 980px; font-weight: 500; font-size: 17px;
+    border: 1px solid transparent; cursor: pointer; transition: transform .15s ease, filter .15s ease, background .15s ease;
+    white-space: nowrap;
+  }
+  .btn:hover { text-decoration: none; }
+  .btn-primary {
+    background: linear-gradient(120deg, var(--accent), var(--accent-2));
+    color: var(--accent-ink); box-shadow: 0 12px 34px rgba(108, 92, 255, 0.4);
+  }
+  .btn-primary:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn-secondary { background: transparent; color: var(--link); border-color: transparent; }
+  .btn-secondary:hover { text-decoration: underline; }
+  .btn-arrow::after { content: " ›"; }
+
+  /* ——— Generic section rhythm ——— */
+  section { padding: 88px 0; }
+  .section-tint { background: var(--bg-tint); border-top: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+  .eyebrow { font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: 0.01em; margin: 0 0 12px; text-align: center; }
+  h2.section-title { font-size: clamp(28px, 4vw, 42px); font-weight: 600; letter-spacing: -0.02em; line-height: 1.1; margin: 0 auto; text-align: center; max-width: 20ch; }
+  .section-sub { font-size: clamp(17px, 2vw, 20px); color: var(--muted); text-align: center; max-width: 44ch; margin: 18px auto 0; line-height: 1.45; }
+
+  /* ——— Capabilities: five cards, what the add-on adds ——— */
+  .cap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 60px; }
+  .cap-card {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 28px 26px; text-align: left;
+  }
+  .cap-card .ic { font-size: 26px; line-height: 1; margin-bottom: 14px; }
+  .cap-card h3 { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .cap-card p { font-size: 15px; color: var(--muted); margin: 0; line-height: 1.55; }
+  .cap-card.full { grid-column: 1 / -1; }
+  @media (max-width: 760px) { .cap-grid { grid-template-columns: 1fr; } .cap-card.full { grid-column: auto; } }
+
+  /* ——— Callout (fal key + tester code note) ——— */
+  .callout {
+    max-width: 700px; margin: 44px auto 0; text-align: center;
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 26px 30px;
+  }
+  .callout p { font-size: 15px; color: var(--muted); margin: 0; line-height: 1.6; }
+  .callout p strong { color: var(--text); font-weight: 600; }
+  .callout .ic { font-size: 22px; margin-bottom: 10px; }
+
+  /* ——— Downloads ——— */
+  .dl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 48px; }
+  @media (max-width: 760px) { .dl-grid { grid-template-columns: 1fr; } }
+  .dl-card {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 34px 32px; display: flex; flex-direction: column; text-align: left;
+  }
+  .section-tint .dl-card { background: var(--bg); }
+  .dl-card .kicker { font-size: 13px; font-weight: 600; color: var(--muted-soft); letter-spacing: 0.03em; text-transform: uppercase; margin: 0 0 10px; }
+  .dl-card h3 { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 8px; }
+  .dl-card p { font-size: 15px; color: var(--muted); margin: 0 0 24px; line-height: 1.5; }
+  .dl-card .btn { align-self: flex-start; }
+  .dl-card .btn + .btn { margin-top: 12px; }
+  .dl-card .meta { margin-top: 18px; font-size: 13px; color: var(--muted-soft); }
+  .dl-all { text-align: center; margin-top: 40px; font-size: 16px; }
+
+  /* ——— Get started / Good to know: quiet disclosures ——— */
+  details.disc {
+    border-top: 1px solid var(--border); padding: 4px 0;
+  }
+  details.disc:last-of-type { border-bottom: 1px solid var(--border); }
+  details.disc > summary {
+    list-style: none; cursor: pointer; padding: 26px 44px 26px 4px; position: relative;
+    font-size: 20px; font-weight: 500; letter-spacing: -0.01em; color: var(--text);
+  }
+  details.disc > summary::-webkit-details-marker { display: none; }
+  details.disc > summary::after {
+    content: "+"; position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    font-size: 26px; font-weight: 300; color: var(--muted); transition: transform .2s ease;
+  }
+  details.disc[open] > summary::after { content: "\2212"; }
+  details.disc > summary:hover { color: var(--accent); }
+  .disc-body { padding: 0 4px 30px; max-width: 760px; }
+  .disc-body p { font-size: 16px; color: var(--muted); margin: 0 0 14px; line-height: 1.6; }
+  .disc-body strong { color: var(--text); font-weight: 600; }
+  .disc-body a { color: var(--link); }
+
+  .sub-head { font-size: 15px; font-weight: 600; color: var(--text); margin: 22px 0 8px; }
+  ol.steps { counter-reset: step; list-style: none; margin: 0 0 8px; padding: 0; }
+  ol.steps li { counter-increment: step; position: relative; padding: 0 0 14px 38px; font-size: 16px; color: var(--muted); line-height: 1.55; }
+  ol.steps li strong { color: var(--text); }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 1px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    color: var(--text); font-size: 13px; font-weight: 600;
+    display: flex; align-items: center; justify-content: center;
+  }
+  code.inline {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.86em; background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 6px; padding: 1.5px 6px; color: var(--text);
+  }
+  pre {
+    background: var(--code-bg); color: var(--code-text);
+    border-radius: 12px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 16px;
+    font-size: 13px; line-height: 1.55;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  }
+  pre code { color: inherit; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; font-size: 15px; margin: 6px 0 14px; }
+  .kv dt { color: var(--muted-soft); font-weight: 500; }
+  .kv dd { margin: 0; color: var(--text); }
+  ul.tidy { margin: 4px 0 14px; padding-left: 20px; }
+  ul.tidy li { font-size: 16px; color: var(--muted); margin: 6px 0; line-height: 1.5; }
+  ul.tidy li strong { color: var(--text); }
+
+  /* ——— Footer ——— */
+  footer { border-top: 1px solid var(--border-soft); padding: 56px 28px 72px; text-align: center; color: var(--muted); }
+  footer .links { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; font-size: 14px; margin: 0 0 22px; }
+  footer .links a { color: var(--muted); }
+  footer .fine { font-size: 13px; color: var(--muted-soft); max-width: 52ch; margin: 0 auto; line-height: 1.6; }
+  footer .copy { margin-top: 18px; font-size: 12px; color: var(--muted-soft); }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="https://spielboard.ai"><img class="nav-lockup" src="/assets/logo-lockup.svg" alt="Spielboard" /></a>
+    <div class="nav-links">
+      <a class="muted" href="https://spielboard.ai/beta">Get a tester code</a>
+      <a href="#download">Download</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <img class="hero-lockup" src="/assets/logo-lockup.svg" alt="Spielboard" />
+  <div class="pill">Desktop add-on</div>
+  <h1>Spielboard, wired into <span class="grad">your timeline.</span></h1>
+  <p class="lede">The add-on that runs Spielboard inside Premiere&nbsp;Pro, After&nbsp;Effects, and DaVinci&nbsp;Resolve — send generations straight to your timeline, pull clips back into the canvas, and run models on your own GPU.</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="#download">Download</a>
+    <a class="btn btn-secondary btn-arrow" href="#capabilities">What it adds</a>
+  </div>
+  <p class="fine">Premiere&nbsp;Pro &amp; After&nbsp;Effects on Windows and macOS · DaVinci&nbsp;Resolve&nbsp;Studio on Windows and macOS</p>
+</header>
+
+<!-- ——— What the add-on adds beyond the web app ——— -->
+<section class="section-tint" id="capabilities">
+  <div class="wrap">
+    <p class="eyebrow">Beyond the web app</p>
+    <h2 class="section-title">Five things only the add-on can do.</h2>
+    <p class="section-sub">A browser tab can't touch your host's timeline or your GPU. The add-on runs inside the editor, so it can.</p>
+    <div class="cap-grid">
+      <div class="cap-card">
+        <div class="ic">🎯</div>
+        <h3>Send to your timeline</h3>
+        <p>Drop any generated image or video straight onto the Premiere, After Effects, or Resolve timeline — or into the bin. No download-and-reimport.</p>
+      </div>
+      <div class="cap-card">
+        <div class="ic">🎞️</div>
+        <h3>Pull from your timeline</h3>
+        <p>Pull the frame under the playhead, or the clip between your in/out marks, directly into the canvas as a source.</p>
+      </div>
+      <div class="cap-card">
+        <div class="ic">📁</div>
+        <h3>Save beside your project</h3>
+        <p>Generated media lands in a folder next to your host project — reveal any result in Explorer or Finder in one click.</p>
+      </div>
+      <div class="cap-card">
+        <div class="ic">📦</div>
+        <h3>Import project files</h3>
+        <p>Open a portable <code class="inline">.spielboard.zip</code> — every canvas, its media, and the cost history — right inside the plugin.</p>
+      </div>
+      <div class="cap-card full">
+        <div class="ic">🖥️</div>
+        <h3>Run models on your own machine</h3>
+        <p>Bring your own GPU: run local models and import ComfyUI workflows as nodes, right alongside the cloud models. One-click managed install on Windows with an NVIDIA GPU today; on any platform you can also point the add-on at a ComfyUI instance you already run yourself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ——— Downloads (ungated — public release assets) ——— -->
+<section id="download">
+  <div class="wrap">
+    <p class="eyebrow">Download</p>
+    <h2 class="section-title">Pick your host.</h2>
+    <p class="section-sub">Both installers are free, no admin rights required.</p>
+
+    <div class="callout">
+      <div class="ic">🎟️</div>
+      <p>One thing that's different from <strong>spielboard.ai</strong>: the add-on runs on your own <strong>fal.ai API key</strong> and a free <strong>tester code</strong> — not your web app account or credits. Don't have a tester code yet? Grab one in about 30 seconds at <a href="https://spielboard.ai/beta">spielboard.ai/beta</a>, then come back and install below.</p>
+    </div>
+
+    <div class="dl-grid">
+      <div class="dl-card">
+        <p class="kicker">Windows &amp; macOS</p>
+        <h3>Premiere &amp; After Effects</h3>
+        <p>The CEP panel for Adobe. Works in Premiere&nbsp;Pro and After&nbsp;Effects 2024+.</p>
+        <a class="btn btn-primary" href="https://github.com/davidgidali/gencanvas-dist/releases/latest/download/spielboard-tester.pkg">macOS&nbsp;·&nbsp;spielboard-tester.pkg</a>
+        <a class="btn btn-primary" href="https://github.com/davidgidali/gencanvas-dist/releases/latest/download/spielboard-tester.zip">Windows&nbsp;·&nbsp;spielboard-tester.zip</a>
+        <p class="meta">macOS 12+ — notarized, just double-click · Windows 10/11 — unzip &amp; run</p>
+      </div>
+      <div class="dl-card">
+        <p class="kicker">Windows &amp; macOS</p>
+        <h3>DaVinci Resolve Studio</h3>
+        <p>The Workflow Integration plugin. Resolve <strong>Studio</strong> only — the free edition can't load it.</p>
+        <a class="btn btn-primary" href="https://github.com/davidgidali/gencanvas-dist/releases/latest/download/spielboard-resolve.zip">Download&nbsp;·&nbsp;spielboard-resolve.zip</a>
+        <p class="meta">One zip for both — Windows: run <code class="inline">install-resolve.ps1</code> · macOS: run <code class="inline">install-resolve.command</code></p>
+      </div>
+    </div>
+    <p class="dl-all"><a class="btn-arrow" href="https://github.com/davidgidali/gencanvas-dist/releases/latest">All downloads &amp; release notes</a></p>
+  </div>
+</section>
+
+<!-- ——— Get started: quiet disclosures ——— -->
+<section class="section-tint">
+  <div class="wrap narrow">
+    <p class="eyebrow">Get started</p>
+    <h2 class="section-title">A few minutes to set up.</h2>
+    <p class="section-sub">Everything you need, nothing you don't. Expand a step when you reach it.</p>
+
+    <div style="margin-top:56px;">
+
+      <details class="disc">
+        <summary>Install the Adobe panel</summary>
+        <div class="disc-body">
+          <p>Unzip the tester package, run the installer for your OS, and restart your host. No admin required.</p>
+
+          <p class="sub-head">🪟 Windows</p>
+          <ol class="steps">
+            <li>Unzip <code class="inline">spielboard-tester.zip</code> anywhere.</li>
+            <li>Right-click <code class="inline">install-gencanvas.ps1</code> → <strong>Run with PowerShell</strong>. If Windows blocks it:
+              <pre><code>powershell -ExecutionPolicy Bypass -File .\install-gencanvas.ps1</code></pre>
+            </li>
+            <li>Fully restart Premiere&nbsp;Pro / After&nbsp;Effects.</li>
+            <li>Open <strong>Window → Extensions → Spielboard</strong>.</li>
+          </ol>
+
+          <p class="sub-head">🍎 macOS</p>
+          <ol class="steps">
+            <li>Download <code class="inline">spielboard-tester.pkg</code> (above) and <strong>double-click it</strong>. It's Apple-notarized, so it installs cleanly — no Gatekeeper warning. Enter your admin password when asked (installs the panel for all users).</li>
+            <li>Fully quit &amp; restart Premiere&nbsp;Pro / After&nbsp;Effects.</li>
+            <li>Open <strong>Window → Extensions → Spielboard</strong>.</li>
+          </ol>
+          <p><em>No-admin fallback:</em> unzip <code class="inline">spielboard-tester.zip</code>, then in Terminal run <code class="inline">bash ./install-gencanvas.command</code> from that folder. (Double-clicking the <code class="inline">.command</code> is blocked by Gatekeeper — the <code class="inline">.pkg</code> is the recommended path.)</p>
+        </div>
+      </details>
+
+      <details class="disc">
+        <summary>Install for DaVinci Resolve</summary>
+        <div class="disc-body">
+          <p>Resolve uses a Workflow Integration plugin (not a ZXP), and it's <strong>Studio-only</strong> — the free edition can't load it. The same <code class="inline">spielboard-resolve.zip</code> holds both installers; <strong>quit Resolve completely first</strong> (it locks plugin files while open).</p>
+
+          <p class="sub-head">🪟 Windows</p>
+          <ol class="steps">
+            <li>Unzip <code class="inline">spielboard-resolve.zip</code> anywhere, then run:
+              <pre><code>powershell -ExecutionPolicy Bypass -File .\install-resolve.ps1</code></pre>
+            </li>
+            <li>Click <strong>Yes</strong> at the UAC prompt (it writes into ProgramData).</li>
+            <li>Restart Resolve → <strong>Workspace → Workflow Integrations → Spielboard</strong>.</li>
+          </ol>
+
+          <p class="sub-head">🍎 macOS</p>
+          <ol class="steps">
+            <li>Unzip <code class="inline">spielboard-resolve.zip</code>, then in Terminal run from that folder:
+              <pre><code>bash ./install-resolve.command</code></pre>
+            </li>
+            <li>Enter your password when asked — it installs into Resolve's system plugins folder (<code class="inline">/Library/Application&nbsp;Support/Blackmagic&nbsp;Design/…</code>), the only path macOS Resolve scans.</li>
+            <li>Restart Resolve → <strong>Workspace → Workflow Integrations → Spielboard</strong>.</li>
+          </ol>
+          <p><em>Heads-up:</em> on macOS this is a <strong>manual install</strong> (unzip + run the <code class="inline">.command</code>), not a one-click <code class="inline">.pkg</code> like the Adobe panel — it stages the plugin and needs your password to write into the system folder.</p>
+        </div>
+      </details>
+
+      <details class="disc">
+        <summary>Add your fal.ai key &amp; tester code</summary>
+        <div class="disc-body">
+          <p>Every generation runs on <strong>your own</strong> fal.ai account, and the private beta is invite-only — so the panel needs two things before it can generate: a fal.ai API key, and a tester code.</p>
+          <ol class="steps">
+            <li>Create a key at <a href="https://fal.ai/dashboard/keys">fal.ai/dashboard/keys</a> and make sure your account has <strong>billing credit</strong>. (A fal key looks like <code class="inline">key-id:secret</code>.)</li>
+            <li>Don't have a tester code yet? Get one free at <a href="https://spielboard.ai/beta">spielboard.ai/beta</a> — enter your email and it's emailed to you in under a minute.</li>
+            <li>In the Spielboard panel, click <strong>Settings</strong> (top-right).</li>
+            <li>Paste the fal.ai key into <strong>fal.ai API key</strong> and the code into <strong>Tester code</strong>, then click <strong>Save</strong>.</li>
+          </ol>
+          <p class="sub-head">Where your key lives</p>
+          <p>Stored <strong>locally only</strong>, readable just by you:</p>
+          <dl class="kv">
+            <dt>Windows</dt><dd><code class="inline">Documents\Spielboard\settings.json</code></dd>
+            <dt>macOS</dt><dd><code class="inline">~/Documents/Spielboard/settings.json</code></dd>
+          </dl>
+          <p>It's never sent anywhere except fal.ai, and it's never included in bug reports.</p>
+        </div>
+      </details>
+
+      <details class="disc">
+        <summary>"Unverified extension" warning?</summary>
+        <div class="disc-body">
+          <p>The beta panel is self-signed with our own dev certificate — that's expected. CEP checks a panel's <strong>integrity</strong>, not who issued the cert, so Spielboard loads normally once installed. There's nothing extra to "trust."</p>
+        </div>
+      </details>
+
+      <details class="disc">
+        <summary>System requirements</summary>
+        <div class="disc-body">
+          <p class="sub-head">Host editor</p>
+          <ul class="tidy">
+            <li><strong>Premiere&nbsp;Pro 2024+</strong> (CEP panel) — Windows &amp; macOS</li>
+            <li><strong>After&nbsp;Effects 2024+</strong> (CEP panel) — Windows &amp; macOS</li>
+            <li><strong>DaVinci&nbsp;Resolve Studio</strong> (Workflow Integration — the free edition can't load it) — Windows &amp; macOS</li>
+          </ul>
+          <p class="sub-head">Platform</p>
+          <ul class="tidy">
+            <li><strong>Windows 10 / 11</strong> — Premiere&nbsp;/&nbsp;After&nbsp;Effects <em>and</em> Resolve&nbsp;Studio</li>
+            <li><strong>macOS 12+</strong> — Premiere&nbsp;/&nbsp;After&nbsp;Effects <em>and</em> Resolve&nbsp;Studio</li>
+          </ul>
+          <p class="sub-head">Running models locally (optional)</p>
+          <ul class="tidy">
+            <li>One-click <strong>managed install</strong> — Windows with an <strong>NVIDIA GPU</strong> only, today.</li>
+            <li>Any other platform (macOS, AMD/Intel GPUs) can still point the add-on at a ComfyUI instance you install and run yourself.</li>
+            <li>This is an experimental, flag-gated feature — cloud generation always stays available as a fallback.</li>
+          </ul>
+          <p class="sub-head">Account &amp; cost</p>
+          <ul class="tidy">
+            <li>A <strong>fal.ai API key</strong> with billing credit. Generations run on your key: image ≈ $0.01–0.08, video ≈ $0.50+ per run.</li>
+            <li>A free <strong>tester code</strong> from <a href="https://spielboard.ai/beta">spielboard.ai/beta</a> — separate from any spielboard.ai web app account.</li>
+            <li>Optional: <code class="inline">ffmpeg</code> — only for "Pull frame / Pull clip" from the timeline.</li>
+          </ul>
+          <p>The panel installs per-user and is self-signed for the beta — no admin needed for the Adobe panel; Resolve's installer needs your password once (system plugins folder).</p>
+        </div>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="links">
+      <a href="https://spielboard.ai">spielboard.ai</a>
+      <a href="https://spielboard.ai/beta">Get a tester code</a>
+      <a href="https://github.com/davidgidali/gencanvas-dist/issues/new?labels=bug&amp;title=%5Bbug%5D%20">Report a bug</a>
+      <a href="https://github.com/davidgidali/gencanvas-dist/issues/new?labels=enhancement&amp;title=%5Bfeature%5D%20">Request a feature</a>
+      <a href="https://github.com/davidgidali/gencanvas-dist/issues">Browse issues</a>
+      <a href="https://github.com/davidgidali/gencanvas-dist/releases/latest">Releases</a>
+    </div>
+    <p class="fine">The fastest fixes come from the in-panel <strong>Report bug</strong> button — it prefills everything, and nothing is sent until you submit. Generations cost real money on your own fal.ai account, so keep an eye on usage.</p>
+    <p class="copy">Spielboard · Desktop add-on, private beta. Thanks for helping shape it.</p>
+  </div>
+</footer>
+
+</body>
+</html>
